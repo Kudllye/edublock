@@ -1,8 +1,161 @@
-body { font-family: Arial, sans-serif; width: 300px; margin: 0; padding: 10px; background: #f7f9fc; color: #111; }
-.container h2 { margin: 0 0 8px 0; font-size: 18px; text-align:center; }
-.card { background: white; padding: 8px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 8px; }
-label { display:block; margin-bottom:4px; font-size:13px; }
-input[type="number"] { width: 100%; padding:6px; box-sizing:border-box; margin-bottom:6px; }
-button { width: 100%; padding:8px; border:none; border-radius:6px; cursor:pointer; background:#1e88e5; color:white; font-weight:600; }
-.feedback { font-size:13px; color: #d32f2f; min-height:18px; margin-top:4px; }
-#unlockedText { font-weight:700; color:#d84315; }
+:root {
+  --bg-color: #1a1a2e;
+  --card-bg: #16213e;
+  --primary-color: #e94560;
+  --primary-hover: #ff2e63;
+  --text-color: #eaeaea;
+  --text-muted: #8d93ab;
+  --border-color: #0f3460;
+  --radius: 12px;
+  --shadow: 0 8px 16px rgba(0,0,0,0.3);
+  --input-bg: #0f3460;
+}
+
+body {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 20px;
+  line-height: 1.6;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-color); }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+h1, h2, h3 {
+  margin-top: 0;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center; /* Center everything by default as requested */
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: left; /* Keep labels readable */
+}
+
+/* Inputs */
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: #fff;
+  font-family: inherit;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(233, 69, 96, 0.2);
+}
+
+/* Buttons */
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+
+button.primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+button.primary:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 4px 12px rgba(233, 69, 96, 0.4);
+}
+
+button.secondary {
+  background: transparent;
+  border: 2px solid var(--border-color);
+  color: var(--text-muted);
+}
+button.secondary:hover {
+  border-color: var(--text-color);
+  color: var(--text-color);
+}
+
+button.danger {
+  background: #c0392b;
+  color: white;
+}
+button.danger:hover {
+  background: #e74c3c;
+}
+
+/* Utility */
+.feedback {
+  margin-top: 10px;
+  min-height: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.status-text {
+  font-size: 1.5rem;
+  display: block;
+  margin-top: 10px;
+}
+.status-locked { color: var(--primary-color); }
+.status-unlocked { color: #2ecc71; }
+
+/* Page Specifics */
+body.popup { width: 340px; min-height: 400px; padding: 10px; }
+body.options { max-width: 600px; }
+
+.logo {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  display: block;
+  text-align: center;
+}
+
+/* Blocked Page */
+.blocked-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  text-align: center;
+}
+.blocked-icon { font-size: 5rem; margin-bottom: 20px; color: var(--primary-color); }
