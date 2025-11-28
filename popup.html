@@ -6,22 +6,37 @@
 <title>Site Locker</title>
 <link rel="stylesheet" href="popup.css">
 </head>
-<body>
+<body class="popup">
   <div class="container">
     <h2>Site Locker</h2>
 
-    <div id="status" class="card">
-      Estado: <span id="unlockedText">Cargando...</span>
+    <div id="status" class="card" style="text-align: center;">
+      <div style="margin-bottom: 4px; color: var(--text-muted); font-size: 0.85rem;">ESTADO ACTUAL</div>
+      <span id="unlockedText" class="status-text status-locked">Cargando...</span>
+    </div>
+
+    <!-- Unlock Section -->
+    <div id="unlockSection" class="card">
+      <label for="duration">Tiempo de desbloqueo (min):</label>
+      <input id="duration" type="number" min="1" max="1440" value="10" placeholder="Ej. 10"/>
+
+      <div id="passwordContainer" style="display: none; margin-top: 10px;">
+        <label for="unlockPassword">Contraseña de desbloqueo:</label>
+        <input id="unlockPassword" type="password" placeholder="Tu contraseña" />
+      </div>
+
+      <button id="unlockBtn" class="primary mt-2">Desbloquear</button>
+      <button id="cancelBtn" class="secondary mt-2" style="display: none;">Cancelar</button>
+    </div>
+
+    <!-- Locked State Actions (when unlocked) -->
+    <div id="lockedActions" class="card" style="display: none;">
+       <p style="text-align: center; margin: 0 0 10px 0;">El bloqueo está temporalmente desactivado.</p>
+       <button id="lockNowBtn" class="danger">Bloquear Ahora</button>
     </div>
 
     <div class="card">
-      <label for="duration">Desbloquear por (minutos):</label>
-      <input id="duration" type="number" min="1" value="10"/>
-      <button id="unlockBtn">Desbloquear (con clave)</button>
-    </div>
-
-    <div class="card">
-      <button id="openOptions">Administrar lista y clave</button>
+      <button id="openOptions" class="secondary">⚙️ Configuración</button>
     </div>
 
     <div id="feedback" class="feedback"></div>
