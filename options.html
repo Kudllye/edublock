@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Opciones - Site Locker</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Configuración</h2>
+
+    <div class="card">
+      <label for="blockedList">Sitios bloqueados (uno por línea, dominios):</label>
+      <textarea id="blockedList" rows="6" style="width:100%"></textarea>
+      <button id="saveList">Guardar lista</button>
+    </div>
+
+    <div class="card">
+      <label for="oldPwd">Contraseña anterior (o clave maestra):</label>
+      <input id="oldPwd" type="password" placeholder="Contraseña anterior"/>
+      <label for="newPwd">Nueva clave de desbloqueo:</label>
+      <input id="newPwd" type="password" placeholder="Nueva clave"/>
+      <input id="confirmPwd" type="password" placeholder="Confirmar clave"/>
+      <button id="savePwd">Guardar clave</button>
+      <div id="pwdFeedback" class="feedback"></div>
+    </div>
+
+    <div class="card">
+      <h3>Versión Premium</h3>
+      <input id="masterKeyPremium" type="password" placeholder="Clave maestra"/>
+      <button id="enablePremium">Activar Premium</button>
+      <button id="disablePremium">Desactivar Premium</button>
+      <div id="premiumFeedback" class="feedback"></div>
+    </div>
+
+    <div class="card">
+      <button id="clearUnlock">Forzar bloquear ahora</button>
+      <button id="updateRulesNow" style="margin-top:6px">Actualizar reglas ahora</button>
+    </div>
+
+    <div id="generalFeedback" class="feedback"></div>
+  </div>
+
+<script src="options.js"></script>
+</body>
+</html>

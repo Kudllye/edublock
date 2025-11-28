@@ -1,0 +1,8 @@
+body { font-family: Arial, sans-serif; width: 300px; margin: 0; padding: 10px; background: #f7f9fc; color: #111; }
+.container h2 { margin: 0 0 8px 0; font-size: 18px; text-align:center; }
+.card { background: white; padding: 8px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 8px; }
+label { display:block; margin-bottom:4px; font-size:13px; }
+input[type="number"] { width: 100%; padding:6px; box-sizing:border-box; margin-bottom:6px; }
+button { width: 100%; padding:8px; border:none; border-radius:6px; cursor:pointer; background:#1e88e5; color:white; font-weight:600; }
+.feedback { font-size:13px; color: #d32f2f; min-height:18px; margin-top:4px; }
+#unlockedText { font-weight:700; color:#d84315; }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Site Locker</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Site Locker</h2>
+
+    <div id="status" class="card">
+      Estado: <span id="unlockedText">Cargando...</span>
+    </div>
+
+    <div class="card">
+      <label for="duration">Desbloquear por (minutos):</label>
+      <input id="duration" type="number" min="1" value="10"/>
+      <button id="unlockBtn">Desbloquear (con clave)</button>
+    </div>
+
+    <div class="card">
+      <button id="openOptions">Administrar lista y clave</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+  </div>
+
+<script src="popup.js"></script>
+</body>
+</html>
