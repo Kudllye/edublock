@@ -1,8 +1,226 @@
-body { font-family: Arial, sans-serif; width: 300px; margin: 0; padding: 10px; background: #f7f9fc; color: #111; }
-.container h2 { margin: 0 0 8px 0; font-size: 18px; text-align:center; }
-.card { background: white; padding: 8px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 8px; }
-label { display:block; margin-bottom:4px; font-size:13px; }
-input[type="number"] { width: 100%; padding:6px; box-sizing:border-box; margin-bottom:6px; }
-button { width: 100%; padding:8px; border:none; border-radius:6px; cursor:pointer; background:#1e88e5; color:white; font-weight:600; }
-.feedback { font-size:13px; color: #d32f2f; min-height:18px; margin-top:4px; }
-#unlockedText { font-weight:700; color:#d84315; }
+:root {
+  --bg-color: #1a1a2e;
+  --card-bg: #16213e;
+  --primary-color: #e94560;
+  --primary-hover: #ff2e63;
+  --text-color: #eaeaea;
+  --text-muted: #8d93ab;
+  --border-color: #0f3460;
+  --radius: 16px;
+  --shadow: 0 10px 20px rgba(0,0,0,0.4);
+  --input-bg: #0f3460;
+}
+
+body {
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 20px;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-color); }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+h1, h2, h3 {
+  margin-top: 0;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.container {
+  max-width: 500px;
+  width: 100%;
+  margin: 0 auto; /* Horizontal centering in standard flow */
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 15px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+/* Inputs */
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: #fff;
+  font-family: inherit;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.2);
+}
+
+/* Buttons */
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+
+button.primary {
+  background: linear-gradient(135deg, #e94560 0%, #c0392b 100%);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+}
+button.primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(233, 69, 96, 0.6);
+}
+
+button.secondary {
+  background: transparent;
+  border: 2px solid var(--border-color);
+  color: var(--text-muted);
+}
+button.secondary:hover {
+  border-color: var(--text-color);
+  color: var(--text-color);
+  background: rgba(255,255,255,0.05);
+}
+
+button.danger {
+  background: linear-gradient(135deg, #c0392b 0%, #8e44ad 100%);
+  color: white;
+}
+button.danger:hover {
+  filter: brightness(1.1);
+}
+
+/* Utility */
+.text-center { text-align: center; }
+.mt-10 { margin-top: 10px; }
+.mb-20 { margin-bottom: 20px; }
+.w-100 { width: 100%; }
+
+.label-small {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.input-lg {
+  font-size: 1.5rem;
+  text-align: center;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.feedback {
+  margin-top: 10px;
+  min-height: 20px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.status-text {
+  font-size: 1.8rem;
+  font-weight: bold;
+  display: block;
+  margin: 5px 0 0 0;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+.status-locked { color: var(--primary-color); }
+.status-unlocked { color: #2ecc71; }
+
+/* Page Specifics */
+
+/* Popup Body: Centered Layout */
+body.popup {
+  width: 360px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Options Body: Full Page Centering */
+body.options {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;  /* Horizontal centering of the flex item (container) */
+  /* justify-content: center; <-- Omitted to allow scrolling from top if content is tall */
+  padding: 40px 20px;
+
+  /* Modern Background Gradient for Options Page */
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+/* When the content is short enough, we can center it vertically.
+   We use a margin hack on the container to push it to the middle
+   when there is available vertical space. */
+body.options .container {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.logo {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  display: block;
+  text-align: center;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));
+}
+
+/* Blocked Page */
+.blocked-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  text-align: center;
+}
+.blocked-icon { font-size: 6rem; margin-bottom: 20px; color: var(--primary-color); }

@@ -1,9 +1,6 @@
-// service-worker.js (con redirección a blocked.html, límite premium, admin master)
+// service-worker.js
 const BLOCK_RULE_PREFIX = 1000;
 const MAX_RULES = 1000;
-
-// Cambia esta clave por la master key real antes de distribuir
-// Puedes modificar "ADMIN123!" por la contraseña maestra deseada.
 const ADMIN_MASTER_PASSWORD = "ADMIN123!";
 
 async function sha256(text) {
@@ -15,18 +12,22 @@ async function sha256(text) {
 }
 
 async function ensureAdminHash() {
-  const { adminMasterHash } = await chrome.storage.local.get(['adminMasterHash']);
-  if (!adminMasterHash) {
-    const h = await sha256(ADMIN_MASTER_PASSWORD);
-    await chrome.storage.local.set({ adminMasterHash: h });
-    console.log("adminMasterHash inicializado desde código.");
+  try {
+    const { adminMasterHash } = await chrome.storage.local.get(['adminMasterHash']);
+    if (!adminMasterHash) {
+      const h = await sha256(ADMIN_MASTER_PASSWORD);
+      await chrome.storage.local.set({ adminMasterHash: h });
+      console.log("Admin hash initialized.");
+    }
+  } catch (e) {
+    console.error("Error initializing admin hash:", e);
   }
 }
 
 async function getSettings() {
   return new Promise(resolve => {
     chrome.storage.local.get({
-      blockedSites: ["facebook.com", "twitter.com"],
+      blockedSites: ["facebook.com", "twitter.com", "instagram.com", "youtube.com", "tiktok.com"],
       passwordHash: "",
       adminMasterHash: "",
       unlockExpiry: 0,
@@ -41,90 +42,118 @@ async function isUnlocked() {
 }
 
 async function updateRules() {
-  const { blockedSites, isPremium } = await getSettings();
-  const unlocked = await isUnlocked();
+  try {
+    const { blockedSites, isPremium } = await getSettings();
+    const unlocked = await isUnlocked();
 
-  // limpiar reglas previas
-  const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  const existingIds = existing
-    .map(r => r.id)
-    .filter(i => i >= BLOCK_RULE_PREFIX && i < BLOCK_RULE_PREFIX + MAX_RULES);
+    // Clear existing dynamic rules in our range
+    const existing = await chrome.declarativeNetRequest.getDynamicRules();
+    const existingIds = existing
+      .map(r => r.id)
+      .filter(i => i >= BLOCK_RULE_PREFIX && i < BLOCK_RULE_PREFIX + MAX_RULES);
 
-  if (unlocked) {
-    await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: existingIds
-    });
-    console.log("Sitios desbloqueados temporalmente.");
-    return;
-  }
-
-  // Aplicar límite si no es premium
-  let sitesToBlock = blockedSites || [];
-  if (!isPremium && sitesToBlock.length > 5) {
-    sitesToBlock = sitesToBlock.slice(0,5);
-    console.log("Modo básico: aplicando sólo las primeras 5 entradas.");
-  }
-
-  const redirectUrl = chrome.runtime.getURL("blocked.html");
-  const rules = [];
-  let id = BLOCK_RULE_PREFIX;
-
-  sitesToBlock.forEach(domain => {
-    rules.push({
-      id: id++,
-      priority: 1,
-      action: {
-        type: "redirect",
-        redirect: { url: redirectUrl }
-      },
-      condition: {
-        urlFilter: `||${domain}^`,
-        resourceTypes: ["main_frame"]
+    if (unlocked) {
+      if (existingIds.length > 0) {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: existingIds
+        });
       }
+      return;
+    }
+
+    // Prepare list
+    let sitesToBlock = (blockedSites || []).map(s => s.trim()).filter(s => s);
+
+    // Apply Premium Limit
+    if (!isPremium && sitesToBlock.length > 5) {
+      sitesToBlock = sitesToBlock.slice(0, 5);
+    }
+
+    const redirectUrl = chrome.runtime.getURL("blocked.html");
+    const rules = [];
+    let id = BLOCK_RULE_PREFIX;
+
+    sitesToBlock.forEach(domain => {
+      // Basic sanitization to avoid invalid rules
+      const cleanDomain = domain.replace(/^https?:\/\//, '').replace(/\/$/, '');
+      if (!cleanDomain) return;
+
+      rules.push({
+        id: id++,
+        priority: 1,
+        action: {
+          type: "redirect",
+          redirect: { url: redirectUrl }
+        },
+        condition: {
+          urlFilter: `||${cleanDomain}^`,
+          resourceTypes: ["main_frame"]
+        }
+      });
     });
-  });
 
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: existingIds,
-    addRules: rules
-  });
+    // Update rules safely
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: existingIds,
+      addRules: rules
+    });
 
-  console.log("Reglas de redirección actualizadas:", sitesToBlock);
+  } catch (err) {
+    console.error("Error updating rules:", err);
+  }
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
   await ensureAdminHash();
   await updateRules();
-  console.log("Site Locker instalado/actualizado");
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local") updateRules();
+  if (area === "local") {
+    // Debounce or just run? Run is fine for now.
+    updateRules();
+  }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  (async () => {
-    if (msg.type === 'setUnlock') {
-      const expiry = Date.now() + Math.max(0, msg.durationSeconds || 0) * 1000;
-      await chrome.storage.local.set({ unlockExpiry: expiry });
-      await updateRules();
-      sendResponse({ ok: true, expiry });
-    } else if (msg.type === 'clearUnlock') {
-      await chrome.storage.local.set({ unlockExpiry: 0 });
-      await updateRules();
-      sendResponse({ ok: true });
-    } else if (msg.type === 'checkUnlocked') {
-      const unlocked = await isUnlocked();
-      sendResponse({ unlocked });
-    } else if (msg.type === 'hashPassword') {
-      const hashed = await sha256(msg.password || '');
-      sendResponse({ hash: hashed });
-    } else if (msg.type === 'updateRulesNow') {
-      await updateRules();
-      sendResponse({ ok: true });
-    } else {
-      sendResponse({ ok: false, err: "unknown message" });
+  // Use a wrapper async function to handle promises
+  const handleMessage = async () => {
+    try {
+      if (msg.type === 'setUnlock') {
+        const expiry = Date.now() + Math.max(0, msg.durationSeconds || 0) * 1000;
+        await chrome.storage.local.set({ unlockExpiry: expiry });
+        await updateRules(); // Ensure rules are cleared immediately
+        return { ok: true, expiry };
+      }
+
+      if (msg.type === 'clearUnlock') {
+        await chrome.storage.local.set({ unlockExpiry: 0 });
+        await updateRules(); // Ensure rules are re-applied immediately
+        return { ok: true };
+      }
+
+      if (msg.type === 'checkUnlocked') {
+        const unlocked = await isUnlocked();
+        return { unlocked };
+      }
+
+      if (msg.type === 'hashPassword') {
+        const hashed = await sha256(msg.password || '');
+        return { hash: hashed };
+      }
+
+      if (msg.type === 'updateRulesNow') {
+        await updateRules();
+        return { ok: true };
+      }
+
+      return { ok: false, err: "unknown message" };
+    } catch (e) {
+      console.error("Message handler error:", e);
+      return { ok: false, err: e.toString() };
     }
-  })();
-  return true;
+  };
+
+  handleMessage().then(sendResponse);
+  return true; // Keep channel open
 });
