@@ -3,45 +3,62 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Opciones - Site Locker</title>
+<title>Configuración</title>
 <link rel="stylesheet" href="popup.css">
 </head>
-<body>
+<body class="options">
   <div class="container">
+    <div class="logo">⚙️</div>
     <h2>Configuración</h2>
 
     <div class="card">
-      <label for="blockedList">Sitios bloqueados (uno por línea, dominios):</label>
-      <textarea id="blockedList" rows="6" style="width:100%"></textarea>
-      <button id="saveList">Guardar lista</button>
+      <h3>🚫 Sitios Bloqueados</h3>
+      <p class="text-center" style="color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">
+        Añade los dominios que deseas restringir.
+      </p>
+      <textarea id="blockedList" rows="6" placeholder="ejemplo.com"></textarea>
+      <button id="saveList" class="primary">GUARDAR LISTA</button>
+      <div id="listFeedback" class="feedback"></div>
     </div>
 
     <div class="card">
-      <label for="oldPwd">Contraseña anterior (o clave maestra):</label>
-      <input id="oldPwd" type="password" placeholder="Contraseña anterior"/>
-      <label for="newPwd">Nueva clave de desbloqueo:</label>
-      <input id="newPwd" type="password" placeholder="Nueva clave"/>
-      <input id="confirmPwd" type="password" placeholder="Confirmar clave"/>
-      <button id="savePwd">Guardar clave</button>
+      <h3>🔐 Seguridad</h3>
+
+      <div id="firstTimeSetupMsg" class="text-center" style="display:none; color: var(--primary-color); margin-bottom: 15px; font-weight: bold;">
+        ¡Bienvenido! Crea tu contraseña de acceso.
+      </div>
+
+      <div id="oldPwdContainer" class="w-100">
+        <input id="oldPwd" type="password" placeholder="Contraseña Actual"/>
+      </div>
+
+      <input id="newPwd" type="password" placeholder="Nueva Contraseña"/>
+      <input id="confirmPwd" type="password" placeholder="Confirmar Contraseña"/>
+
+      <button id="savePwd" class="secondary">ACTUALIZAR CLAVE</button>
       <div id="pwdFeedback" class="feedback"></div>
     </div>
 
     <div class="card">
-      <h3>Versión Premium</h3>
-      <input id="masterKeyPremium" type="password" placeholder="Clave maestra"/>
-      <button id="enablePremium">Activar Premium</button>
-      <button id="disablePremium">Desactivar Premium</button>
+      <h3>👑 Premium</h3>
+      <p id="premiumStatusText" class="text-center" style="color: var(--text-muted);">
+        Gratis: Máx 5 sitios.
+      </p>
+      <div id="premiumInputGroup" class="w-100">
+        <input id="masterKeyPremium" type="password" placeholder="Clave de Activación"/>
+        <button id="enablePremium" class="primary">ACTIVAR PREMIUM</button>
+      </div>
+      <button id="disablePremium" class="secondary" style="display:none;">DESACTIVAR PREMIUM</button>
       <div id="premiumFeedback" class="feedback"></div>
     </div>
 
-    <div class="card">
-      <button id="clearUnlock">Forzar bloquear ahora</button>
-      <button id="updateRulesNow" style="margin-top:6px">Actualizar reglas ahora</button>
+    <div style="margin-top: 30px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+      <button id="clearUnlock" class="danger mb-20">FORZAR BLOQUEO GLOBAL</button>
+      <button id="updateRulesNow" class="secondary">ACTUALIZAR REGLAS</button>
+      <div id="actionFeedback" class="feedback"></div>
     </div>
 
-    <div id="generalFeedback" class="feedback"></div>
   </div>
-
 <script src="options.js"></script>
 </body>
 </html>
